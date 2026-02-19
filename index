@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Codeer — AI Agents for Business</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2EBD77;
+    --green-deep: #1A9E60;
+    --green-dark: #0D6B41;
+    --green-light: #E8F8F0;
+    --green-mid: #C2EDD9;
+    --ink: #0C1C14;
+    --ink-soft: #2A3D32;
+    --mid: #6B8578;
+    --bg: #F6FBF8;
+    --white: #FFFFFF;
+    --border: rgba(46,189,119,0.15);
+    --border-strong: rgba(46,189,119,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(246,251,248,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: var(--green);
+    border-radius: 10px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+
+  .logo-icon svg { width: 22px; height: 22px; }
+
+  .logo-text {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex; align-items: center; gap: 2.5rem;
+  }
+
+  nav a {
+    text-decoration: none;
+    color: var(--mid);
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  nav a:hover { color: var(--ink); }
+
+  .nav-cta {
+    background: var(--green) !important;
+    color: white !important;
+    padding: 0.6rem 1.4rem;
+    border-radius: 8px;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 12px rgba(46,189,119,0.25);
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s !important;
+  }
+
+  .nav-cta:hover {
+    background: var(--green-deep) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(46,189,119,0.35) !important;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 9rem 4rem 6rem;
+    position: relative; overflow: hidden;
+    text-align: center;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(46,189,119,0.12) 0%, transparent 70%);
+    top: -100px; left: -150px; pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(46,189,119,0.08) 0%, transparent 70%);
+    bottom: -50px; right: -100px; pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--green-light);
+    border: 1px solid var(--border-strong);
+    color: var(--green-deep);
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em;
+    padding: 0.45rem 1.1rem; border-radius: 100px;
+    margin-bottom: 2.5rem;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .badge-dot {
+    width: 7px; height: 7px;
+    background: var(--green); border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.8rem, 6.5vw, 5.5rem);
+    font-weight: 700; line-height: 1.08; letter-spacing: -0.04em;
+    margin-bottom: 1.8rem;
+    position: relative; z-index: 1; max-width: 860px;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero h1 .highlight {
+    color: var(--green); position: relative;
+  }
+
+  .hero h1 .highlight::after {
+    content: '';
+    position: absolute; bottom: 4px; left: 0; right: 0;
+    height: 3px; background: var(--green); opacity: 0.3; border-radius: 2px;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem; color: var(--mid); max-width: 500px;
+    line-height: 1.8; margin-bottom: 3rem;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; justify-content: center;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+
+  .btn-primary {
+    background: var(--green); color: white;
+    padding: 0.9rem 2.2rem; border-radius: 10px;
+    font-family: inherit; font-size: 0.9rem; font-weight: 600;
+    border: none; cursor: pointer; text-decoration: none; display: inline-block;
+    box-shadow: 0 4px 20px rgba(46,189,119,0.3);
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--green-deep); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(46,189,119,0.4); }
+
+  .btn-outline {
+    background: transparent; color: var(--ink);
+    padding: 0.9rem 2.2rem; border-radius: 10px;
+    font-family: inherit; font-size: 0.9rem; font-weight: 600;
+    border: 1.5px solid var(--border-strong); cursor: pointer;
+    text-decoration: none; display: inline-block;
+    transition: border-color 0.2s, color 0.2s, transform 0.15s;
+  }
+
+  .btn-outline:hover { border-color: var(--green); color: var(--green-deep); transform: translateY(-2px); }
+
+  /* Agent nodes visual */
+  .hero-visual {
+    position: relative; z-index: 1;
+    margin-top: 5rem;
+    animation: fadeUp 0.7s 0.5s ease both;
+    width: 100%; max-width: 800px;
+  }
+
+  .agent-nodes {
+    display: flex; justify-content: center; align-items: center;
+    position: relative; height: 110px;
+  }
+
+  .node { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+
+  .node-circle {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: white; border: 2px solid var(--border-strong);
+    display: grid; place-items: center;
+    box-shadow: 0 4px 16px rgba(46,189,119,0.12);
+    transition: border-color 0.3s;
+  }
+
+  .node-circle svg { stroke: var(--green); stroke-width: 1.5; fill: none; }
+
+  .node-circle.central {
+    width: 64px; height: 64px;
+    background: var(--green); border-color: var(--green);
+    box-shadow: 0 6px 24px rgba(46,189,119,0.35);
+  }
+
+  .node-circle.central svg { stroke: white; }
+  .node-label { font-size: 0.7rem; color: var(--mid); font-weight: 500; white-space: nowrap; }
+
+  .connector {
+    flex: 1; height: 2px; max-width: 80px;
+    background: linear-gradient(90deg, var(--border-strong), var(--green), var(--border-strong));
+    position: relative; overflow: hidden;
+  }
+
+  .connector::after {
+    content: '';
+    position: absolute; top: -2px; left: 0;
+    width: 30%; height: 6px;
+    background: var(--green); border-radius: 3px;
+    animation: flow 2s ease-in-out infinite;
+  }
+
+  .connector.rev::after { animation-delay: 1s; animation-direction: reverse; }
+
+  /* STATS */
+  .stats-bar {
+    background: var(--green);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+  }
+
+  .stat {
+    padding: 2.8rem 3rem;
+    border-right: 1px solid rgba(255,255,255,0.2);
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+
+  .stat:last-child { border-right: none; }
+  .stat.visible { opacity: 1; transform: translateY(0); }
+
+  .stat-num {
+    font-size: 2.8rem; font-weight: 700; letter-spacing: -0.04em;
+    color: white; line-height: 1; margin-bottom: 0.4rem;
+  }
+
+  .stat-num sup { font-size: 1.2rem; vertical-align: super; }
+  .stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.7); font-weight: 500; }
+
+  /* SECTIONS */
+  .section { padding: 7rem 4rem; }
+
+  .section-eyebrow {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--green-deep); margin-bottom: 1.2rem;
+  }
+
+  .section-eyebrow::before { content: ''; width: 20px; height: 2px; background: var(--green); border-radius: 2px; }
+
+  h2 {
+    font-size: clamp(2rem, 3.5vw, 2.9rem);
+    font-weight: 700; line-height: 1.12; letter-spacing: -0.03em; color: var(--ink);
+  }
+
+  .section-header {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: end; margin-bottom: 4.5rem;
+  }
+
+  .section-desc { color: var(--mid); font-size: 0.92rem; line-height: 1.9; align-self: end; }
+
+  /* SERVICES */
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+
+  .service-card {
+    background: white; border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 2.5rem; position: relative; overflow: hidden;
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .service-card.visible { opacity: 1; transform: translateY(0); }
+
+  .service-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease;
+  }
+
+  .service-card:hover { border-color: var(--border-strong); box-shadow: 0 8px 40px rgba(46,189,119,0.1); }
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .svc-icon {
+    width: 48px; height: 48px; background: var(--green-light); border-radius: 12px;
+    display: grid; place-items: center; margin-bottom: 1.5rem;
+  }
+
+  .svc-icon svg { stroke: var(--green-deep); stroke-width: 1.8; fill: none; }
+  .svc-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--ink); }
+  .svc-desc { font-size: 0.83rem; color: var(--mid); line-height: 1.8; }
+
+  /* PROCESS */
+  .process-section { padding: 7rem 4rem; background: var(--ink); }
+  .process-section h2 { color: white; }
+  .process-section .section-eyebrow { color: var(--green); }
+  .process-section .section-eyebrow::before { background: var(--green); }
+  .process-section .section-desc { color: rgba(255,255,255,0.45); }
+
+  .process-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 2px; margin-top: 4.5rem;
+  }
+
+  .process-step {
+    background: rgba(255,255,255,0.04); padding: 2.5rem 2rem;
+    position: relative; border-radius: 12px;
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.5s, transform 0.5s, background 0.2s;
+  }
+
+  .process-step.visible { opacity: 1; transform: translateY(0); }
+  .process-step:hover { background: rgba(255,255,255,0.07); }
+
+  .step-arrow {
+    position: absolute; right: -16px; top: 50%; transform: translateY(-50%);
+    width: 32px; height: 32px; background: var(--green); border-radius: 50%;
+    display: grid; place-items: center; z-index: 2;
+  }
+
+  .step-arrow svg { stroke: white; stroke-width: 2.5; fill: none; }
+  .process-step:last-child .step-arrow { display: none; }
+
+  .step-num { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; color: var(--green); margin-bottom: 1.2rem; }
+  .step-title { font-size: 1.1rem; font-weight: 700; color: white; margin-bottom: 0.8rem; }
+  .step-desc { font-size: 0.8rem; color: rgba(255,255,255,0.45); line-height: 1.8; }
+
+  /* USE CASES */
+  .use-cases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+
+  .uc-card {
+    border: 1.5px solid var(--border); border-radius: 14px; padding: 2rem 2.2rem;
+    background: white; display: flex; gap: 1.4rem; align-items: flex-start;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.5s, transform 0.5s, border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .uc-card.visible { opacity: 1; transform: translateY(0); }
+  .uc-card:hover { border-color: var(--border-strong); box-shadow: 0 4px 24px rgba(46,189,119,0.1); }
+
+  .uc-icon {
+    width: 42px; height: 42px; flex-shrink: 0; background: var(--green-light);
+    border-radius: 10px; display: grid; place-items: center;
+  }
+
+  .uc-icon svg { stroke: var(--green-deep); stroke-width: 1.8; fill: none; }
+  .uc-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--ink); }
+  .uc-desc { font-size: 0.8rem; color: var(--mid); line-height: 1.75; }
+
+  /* FEATURE BAND */
+  .feature-band {
+    background: var(--green-light);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 5rem 4rem;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+  }
+
+  .feature-band h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
+
+  .feature-list { list-style: none; margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+
+  .feature-list li {
+    display: flex; align-items: flex-start; gap: 0.8rem;
+    font-size: 0.88rem; color: var(--ink-soft); line-height: 1.7;
+  }
+
+  .check {
+    width: 22px; height: 22px; flex-shrink: 0;
+    background: var(--green); border-radius: 50%;
+    display: grid; place-items: center; margin-top: 2px;
+  }
+
+  .check svg { stroke: white; stroke-width: 2.5; fill: none; }
+
+  .feature-right {
+    background: white; border-radius: 20px; padding: 2.5rem;
+    border: 1.5px solid var(--border-strong); box-shadow: 0 12px 50px rgba(46,189,119,0.08);
+  }
+
+  .terminal-bar { display: flex; gap: 6px; margin-bottom: 1.5rem; }
+  .t-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .terminal-body { font-family: 'Courier New', monospace; font-size: 0.8rem; }
+  .t-line { margin-bottom: 0.5rem; }
+  .t-green { color: var(--green-deep); }
+  .t-grey { color: var(--mid); }
+  .t-white { color: var(--ink); }
+
+  .t-cursor {
+    display: inline-block; width: 8px; height: 14px;
+    background: var(--green); vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+
+  /* CTA */
+  .cta-section {
+    padding: 8rem 4rem; text-align: center;
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 100%);
+    position: relative; overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: ''; position: absolute;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: rgba(255,255,255,0.05); top: -200px; right: -100px;
+  }
+
+  .cta-section::after {
+    content: ''; position: absolute;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: rgba(255,255,255,0.05); bottom: -150px; left: -80px;
+  }
+
+  .cta-section h2 { color: white; font-size: clamp(2.2rem, 4.5vw, 3.5rem); margin-bottom: 1.2rem; position: relative; z-index: 1; }
+  .cta-section p { color: rgba(255,255,255,0.75); font-size: 1rem; max-width: 460px; margin: 0 auto 3rem; position: relative; z-index: 1; }
+
+  .btn-white {
+    background: white; color: var(--green-dark);
+    padding: 1rem 2.5rem; border-radius: 10px;
+    font-family: inherit; font-size: 0.9rem; font-weight: 700;
+    border: none; cursor: pointer; text-decoration: none; display: inline-block;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative; z-index: 1;
+  }
+
+  .btn-white:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(0,0,0,0.2); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink); padding: 4rem;
+    display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 3rem;
+  }
+
+  .footer-brand .logo-text { color: white; font-size: 1.1rem; }
+  .footer-brand p { font-size: 0.82rem; color: rgba(255,255,255,0.4); margin-top: 0.8rem; max-width: 240px; line-height: 1.7; }
+
+  .footer-col h5 {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(255,255,255,0.3); margin-bottom: 1.2rem;
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+
+  .footer-col a { text-decoration: none; color: rgba(255,255,255,0.55); font-size: 0.85rem; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--green); }
+
+  .footer-bottom {
+    background: var(--ink); border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 1.5rem 4rem; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .footer-bottom p { font-size: 0.78rem; color: rgba(255,255,255,0.3); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.75); } }
+  @keyframes flow { 0% { left: 0%; } 100% { left: 100%; } }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* RESPONSIVE */
+  @media (max-width: 960px) {
+    nav { padding: 1.2rem 2rem; }
+    nav ul { display: none; }
+    .hero, .section, .process-section, .cta-section { padding-left: 2rem; padding-right: 2rem; }
+    .section-header { grid-template-columns: 1fr; gap: 1rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .stat { border-bottom: 1px solid rgba(255,255,255,0.2); }
+    .process-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .step-arrow { display: none; }
+    .use-cases-grid { grid-template-columns: 1fr; }
+    .feature-band { grid-template-columns: 1fr; gap: 2rem; padding: 4rem 2rem; }
+    footer { grid-template-columns: 1fr; padding: 3rem 2rem; }
+    .footer-bottom { padding: 1.5rem 2rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 85 L50 52 M50 52 L28 32 M50 52 L72 32 M28 32 L10 42 M28 32 L18 15 M72 32 L90 42 M72 32 L82 15" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="logo-text">Codeer</span>
+  </a>
+  <ul>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#use-cases">Use Cases</a></li>
+    <li><a href="#contact" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    AI Agent Automation Platform
+  </div>
+  <h1>Automate your business<br>with <span class="highlight">intelligent agents</span></h1>
+  <p class="hero-sub">Codeer deploys AI agents that branch through your workflows, eliminate repetitive tasks, and scale your operations — intelligently.</p>
+  <div class="hero-actions">
+    <a href="#contact" class="btn-primary">Start Automating →</a>
+    <a href="#process" class="btn-outline">See How It Works</a>
+  </div>
+  <div class="hero-visual">
+    <div class="agent-nodes">
+      <div class="node">
+        <div class="node-circle"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <span class="node-label">Support</span>
+      </div>
+      <div class="connector rev"></div>
+      <div class="node">
+        <div class="node-circle"><svg width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <span class="node-label">Finance</span>
+      </div>
+      <div class="connector rev"></div>
+      <div class="node">
+        <div class="node-circle central">
+          <svg width="28" height="28" viewBox="0 0 100 100" fill="none"><path d="M50 85 L50 52 M50 52 L28 32 M50 52 L72 32 M28 32 L10 42 M28 32 L18 15 M72 32 L90 42 M72 32 L82 15" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="node-label" style="color:var(--green-deep);font-weight:700;">AI Core</span>
+      </div>
+      <div class="connector"></div>
+      <div class="node">
+        <div class="node-circle"><svg width="18" height="18" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <span class="node-label">Sales</span>
+      </div>
+      <div class="connector"></div>
+      <div class="node">
+        <div class="node-circle"><svg width="18" height="18" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <span class="node-label">Analytics</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">80<sup>%</sup></div><div class="stat-label">Reduction in manual tasks</div></div>
+  <div class="stat"><div class="stat-num">3×</div><div class="stat-label">Faster service delivery</div></div>
+  <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Agents always running</div></div>
+  <div class="stat"><div class="stat-num">14d</div><div class="stat-label">Average time to deploy</div></div>
+</div>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+  <div class="section-header">
+    <div>
+      <div class="section-eyebrow">What We Do</div>
+      <h2>Full-service AI agent infrastructure</h2>
+    </div>
+    <p class="section-desc">From strategy through to live deployment — we handle the entire lifecycle of your AI agent ecosystem, built around your business processes.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg></div>
+      <div class="svc-title">Agent Design & Strategy</div>
+      <div class="svc-desc">We map your operations and design custom AI agents precisely tailored to your workflows, goals, and technology stack.</div>
+    </div>
+    <div class="service-card">
+      <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+      <div class="svc-title">Custom Agent Development</div>
+      <div class="svc-desc">End-to-end engineering — LLM integration, tool use, memory, reasoning loops, and multi-agent orchestration at scale.</div>
+    </div>
+    <div class="service-card">
+      <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+      <div class="svc-title">Systems Integration</div>
+      <div class="svc-desc">We connect your agents to CRMs, ERPs, databases, and APIs — creating a unified, automated business ecosystem.</div>
+    </div>
+    <div class="service-card">
+      <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      <div class="svc-title">Monitoring & Observability</div>
+      <div class="svc-desc">Real-time dashboards, performance metrics, and intelligent alerting so you always know how your agents are performing.</div>
+    </div>
+    <div class="service-card">
+      <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div class="svc-title">Security & Compliance</div>
+      <div class="svc-desc">Enterprise-grade guardrails, data privacy controls, and audit trails built into every agent from day one.</div>
+    </div>
+    <div class="service-card">
+      <div class="svc-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div class="svc-title">Training & Enablement</div>
+      <div class="svc-desc">Hands-on workshops so your team confidently manages, updates, and expands your agent systems over time.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section" id="process">
+  <div class="section-header" style="margin-bottom:0">
+    <div>
+      <div class="section-eyebrow">How It Works</div>
+      <h2>Live and automating<br>within weeks</h2>
+    </div>
+    <p class="section-desc">A structured four-stage process that gets you to production fast — without sacrificing reliability or quality.</p>
+  </div>
+  <div class="process-grid">
+    <div class="process-step">
+      <div class="step-arrow"><svg width="10" height="10" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+      <div class="step-num">STEP 01</div>
+      <div class="step-title">Discovery</div>
+      <div class="step-desc">We audit your workflows and identify the highest-value automation opportunities across your business.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-arrow"><svg width="10" height="10" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+      <div class="step-num">STEP 02</div>
+      <div class="step-title">Blueprint</div>
+      <div class="step-desc">We design the agent architecture, integration map, and success metrics before any code is written.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-arrow"><svg width="10" height="10" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+      <div class="step-num">STEP 03</div>
+      <div class="step-title">Build & Test</div>
+      <div class="step-desc">Rapid development with iterative testing against your real data and real-world edge cases.</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">STEP 04</div>
+      <div class="step-title">Deploy & Grow</div>
+      <div class="step-desc">We go live, monitor closely, and keep improving — scaling your agent network as your needs evolve.</div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="section" id="use-cases">
+  <div class="section-header">
+    <div>
+      <div class="section-eyebrow">Use Cases</div>
+      <h2>Built for real business operations</h2>
+    </div>
+    <p class="section-desc">Whether you're automating customer support or back-office finance, Codeer agents adapt to your industry's unique demands.</p>
+  </div>
+  <div class="use-cases-grid">
+    <div class="uc-card">
+      <div class="uc-icon"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div><div class="uc-title">Customer Support Automation</div><div class="uc-desc">Resolve tier-1 queries instantly, route complex issues intelligently, and maintain a human tone at any scale.</div></div>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon"><svg width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+      <div><div class="uc-title">Finance & Invoice Processing</div><div class="uc-desc">Automate invoice extraction, approval workflows, reconciliation, and reporting with zero manual entry.</div></div>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon"><svg width="18" height="18" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+      <div><div class="uc-title">Sales & Lead Qualification</div><div class="uc-desc">Agents that research leads, score them, enrich CRM data, and prep your reps before every call.</div></div>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg></div>
+      <div><div class="uc-title">HR & Onboarding</div><div class="uc-desc">Streamline hiring pipelines, automate onboarding tasks, and surface HR insights your team needs.</div></div>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+      <div><div class="uc-title">Supply Chain & Logistics</div><div class="uc-desc">Monitor inventory, trigger reorders, coordinate suppliers, and predict delays before they cost you.</div></div>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon"><svg width="18" height="18" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div><div class="uc-title">Data & Reporting Pipelines</div><div class="uc-desc">Agents that collect, clean, analyze, and deliver intelligence reports directly to decision-makers.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE BAND -->
+<div class="feature-band">
+  <div>
+    <div class="section-eyebrow">Why Codeer</div>
+    <h2>More than automation —<br>true intelligence</h2>
+    <ul class="feature-list">
+      <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Agents that reason, not just execute rules</li>
+      <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Seamless integration with your existing stack</li>
+      <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Enterprise security and compliance built-in</li>
+      <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Continuous improvement as your business evolves</li>
+      <li><span class="check"><svg width="11" height="11" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Dedicated team, not a one-time engagement</li>
+    </ul>
+  </div>
+  <div class="feature-right">
+    <div class="terminal-bar">
+      <div class="t-dot" style="background:#ff5f57"></div>
+      <div class="t-dot" style="background:#febc2e"></div>
+      <div class="t-dot" style="background:#28c840"></div>
+    </div>
+    <div class="terminal-body">
+      <div class="t-line t-grey">// Support agent — live</div>
+      <div class="t-line t-green">agent.status → <span style="color:var(--green)">ACTIVE</span></div>
+      <div class="t-line" style="margin-top:1rem;"></div>
+      <div class="t-line t-grey">// Incoming ticket #4821</div>
+      <div class="t-line t-white">query: "Where is my order?"</div>
+      <div class="t-line t-green">→ fetching order data...</div>
+      <div class="t-line t-green">→ order #8823 shipped 2d ago</div>
+      <div class="t-line t-green">→ ETA: tomorrow by 5pm</div>
+      <div class="t-line t-white">response: drafted ✓</div>
+      <div class="t-line" style="margin-top:1rem;"></div>
+      <div class="t-line t-grey">// Resolved in 0.4s — no human needed</div>
+      <div class="t-line t-green">tickets_today: 847 &nbsp;|&nbsp; resolved: 96%</div>
+      <div class="t-line" style="margin-top:0.5rem;">→ <span class="t-cursor"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <h2>Ready to let agents<br>do the heavy lifting?</h2>
+  <p>Book a free discovery call and we'll identify exactly which processes are ripe for AI agent automation.</p>
+  <a href="mailto:hello@codeer.ai" class="btn-white">Book a Discovery Call →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="logo" style="text-decoration:none">
+      <div class="logo-icon">
+        <svg viewBox="0 0 100 100" fill="none"><path d="M50 85 L50 52 M50 52 L28 32 M50 52 L72 32 M28 32 L10 42 M28 32 L18 15 M72 32 L90 42 M72 32 L82 15" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="logo-text">Codeer</span>
+    </a>
+    <p>AI agents for modern businesses. Automate operations, scale services, grow intelligently.</p>
+  </div>
+  <div class="footer-col">
+    <h5>Company</h5>
+    <ul>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#use-cases">Use Cases</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h5>Get in Touch</h5>
+    <ul>
+      <li><a href="mailto:hello@codeer.ai">hello@codeer.ai</a></li>
+      <li><a href="#">Book a Call</a></li>
+      <li><a href="#">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2025 Codeer. All rights reserved.</p>
+  <p>Privacy Policy · Terms of Service</p>
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const delay = parseInt(entry.target.dataset.delay || 0);
+        setTimeout(() => entry.target.classList.add('visible'), delay);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.stat, .service-card, .process-step, .uc-card').forEach((el, i) => {
+    el.dataset.delay = (i % 4) * 120;
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
